@@ -1,0 +1,41 @@
+<header class="flex h-20 items-center justify-between whitespace-nowrap border-b border-border-color-light dark:border-border-color-dark bg-surface-light dark:bg-surface-dark px-4 lg:px-8 shadow-soft sticky top-0 z-10">
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2">
+    <a class="text-text-secondary-light dark:text-text-secondary-dark text-base font-medium leading-normal hover:text-primary transition-colors cursor-pointer">Dashboard</a>
+    <span class="text-text-secondary-light dark:text-text-secondary-dark text-base font-medium leading-normal">/</span>
+    <span class="text-text-primary-light dark:text-text-primary-dark text-base font-medium leading-normal">Overview</span>
+  </div>
+
+  <!-- Search and Actions -->
+  <div class="flex flex-1 items-center justify-end gap-4">
+    <!-- Search Bar -->
+    <label class="relative flex-grow max-w-md hidden md:block">
+      <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary-light dark:text-text-secondary-dark">search</span>
+      <input class="w-full rounded-lg border-0 bg-background-light dark:bg-background-dark py-2.5 pl-12 pr-4 text-sm placeholder:text-text-secondary-light dark:placeholder:text-text-secondary-dark focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200"
+             placeholder="Search users, transactions, loans..." type="search"/>
+    </label>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-2">
+      <!-- Notifications -->
+      <button class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-background-light dark:bg-background-dark hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200 relative group">
+        <span class="material-symbols-outlined text-text-secondary-light dark:text-text-secondary-dark text-2xl group-hover:text-primary">notifications</span>
+        <div class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-danger animate-pulse"></div>
+      </button>
+
+      <!-- Dark Mode Toggle -->
+      <button class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg bg-background-light dark:bg-background-dark hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200 group"
+              (click)="toggleDarkMode()">
+        <span class="material-symbols-outlined text-text-secondary-light dark:text-text-secondary-dark text-2xl group-hover:text-primary">
+          {{ isDarkMode ? 'light_mode' : 'dark_mode' }}
+        </span>
+      </button>
+
+      <!-- User Avatar -->
+      <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 cursor-pointer hover:ring-2 hover:ring-primary transition-all duration-200" 
+           data-alt="User avatar" 
+           style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA3fdfZoSwCaKQz3G5xnCW8f81u6Njdin5p_x4qZklWjWXmbWPVYm8zzHk7lKEKBxnvEGtOxh9fFFlPchzOdL9oWSTZ-ccErQac37N1GidvDL31djnWu27KL5bJWsF1Q-naxFrp0TnGig70KVc_BN6SnEZFC0SfmbjSEKsLhbPOiFH34WeCbPSGSo_SNhehtk4c8XQJ-YD7QiQFY2HWvFliF7Vv0d77iRCqeFSoy3aircHxzs0fpDjbVm3yopOwvrJXH2Ft49Rsrzc");'>
+      </div>
+    </div>
+  </div>
+</header>

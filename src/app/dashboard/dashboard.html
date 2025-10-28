@@ -1,0 +1,135 @@
+<div class="relative flex min-h-screen w-full flex-row bg-background-light dark:bg-background-dark text-text-primary-light dark:text-text-primary-dark">
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Content Area -->
+  <main class="flex flex-1 flex-col overflow-hidden">
+    <!-- Header -->
+    <app-header></app-header>
+
+    <!-- Dashboard Content -->
+    <div class="flex-1 overflow-y-auto p-4 lg:p-8">
+      <div class="flex flex-col gap-6 lg:gap-8">
+        <!-- Quick Stats Cards -->
+        <section>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div *ngFor="let stat of stats" 
+                 class="flex flex-col gap-2 rounded-xl bg-surface-light dark:bg-surface-dark p-4 lg:p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer group">
+              <div class="flex items-center gap-3 lg:gap-4">
+                <div class="flex h-10 w-10 lg:h-12 lg:w-12 items-center justify-center rounded-full bg-primary/20 text-primary group-hover:bg-primary/30 group-hover:scale-110 transition-all duration-300">
+                  <span class="material-symbols-outlined text-xl lg:text-2xl">{{ stat.icon }}</span>
+                </div>
+                <div class="flex flex-col">
+                  <p class="text-text-secondary-light dark:text-text-secondary-dark text-sm lg:text-base font-medium leading-normal">{{ stat.title }}</p>
+                  <p class="text-text-primary-light dark:text-text-primary-dark tracking-tight text-xl lg:text-3xl font-bold leading-tight">{{ stat.value }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Visual Charts Section -->
+        <section class="grid grid-cols-1 gap-6 lg:grid-cols-5">
+          <!-- Transaction Volume Chart -->
+          <div class="flex flex-col gap-4 rounded-xl bg-surface-light dark:bg-surface-dark p-4 lg:p-6 shadow-soft lg:col-span-3 transition-all duration-300 hover:shadow-lg">
+            <div class="flex flex-col">
+              <p class="text-text-primary-light dark:text-text-primary-dark text-lg font-semibold leading-normal">Transaction Volume</p>
+              <p class="text-text-secondary-light dark:text-text-secondary-dark text-sm">Last 30 Days</p>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <p class="text-text-primary-light dark:text-text-primary-dark tracking-tight text-2xl lg:text-4xl font-bold leading-tight">$1.2M</p>
+              <p class="text-success text-base font-medium leading-normal">+5.2%</p>
+            </div>
+            <div class="flex h-[200px] lg:h-[250px] min-h-[200px] lg:min-h-[250px] w-full flex-col">
+              <!-- Chart SVG -->
+              <svg fill="none" height="100%" preserveAspectRatio="none" viewBox="0 0 546 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 167.5C20.9231 167.5 20.9231 43.5 41.8462 43.5C62.7692 43.5 62.7692 70.5 83.6923 70.5C104.615 70.5 104.615 147.5 125.538 147.5C146.462 147.5 146.462 57.5 167.385 57.5C188.308 57.5 188.308 159.5 209.231 159.5C230.154 159.5 230.154 99.5 251.077 99.5C272 99.5 272 75.5 292.923 75.5C313.846 75.5 313.846 193.5 334.769 193.5C355.692 193.5 355.692 245.5 376.615 245.5C397.538 245.5 397.538 1.5 418.462 1.5C439.385 1.5 439.385 129.5 460.308 129.5C481.231 129.5 481.231 206.5 502.154 206.5C523.077 206.5 523.077 49.5 544 49.5V248.5H0V167.5Z" fill="url(#paint0_linear_chart)"></path>
+                <path d="M0 167.5C20.9231 167.5 20.9231 43.5 41.8462 43.5C62.7692 43.5 62.7692 70.5 83.6923 70.5C104.615 70.5 104.615 147.5 125.538 147.5C146.462 147.5 146.462 57.5 167.385 57.5C188.308 57.5 188.308 159.5 209.231 159.5C230.154 159.5 230.154 99.5 251.077 99.5C272 99.5 272 75.5 292.923 75.5C313.846 75.5 313.846 193.5 334.769 193.5C355.692 193.5 355.692 245.5 376.615 245.5C397.538 245.5 397.538 1.5 418.462 1.5C439.385 1.5 439.385 129.5 460.308 129.5C481.231 129.5 481.231 206.5 502.154 206.5C523.077 206.5 523.077 49.5 544 49.5" stroke="#1565C0" stroke-linecap="round" stroke-width="3"></path>
+                <defs>
+                  <linearGradient gradientUnits="userSpaceOnUse" id="paint0_linear_chart" x1="272" x2="272" y1="1.5" y2="248.5">
+                    <stop stop-color="#1565C0" stop-opacity="0.3"></stop>
+                    <stop offset="1" stop-color="#1565C0" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Loan Application Status -->
+          <div class="flex flex-col gap-4 rounded-xl bg-surface-light dark:bg-surface-dark p-4 lg:p-6 shadow-soft lg:col-span-2 transition-all duration-300 hover:shadow-lg">
+            <div class="flex flex-col">
+              <p class="text-text-primary-light dark:text-text-primary-dark text-lg font-semibold leading-normal">Loan Application Status</p>
+              <p class="text-text-secondary-light dark:text-text-secondary-dark text-sm">This Quarter</p>
+            </div>
+            <div class="flex h-full min-h-[200px] lg:min-h-[250px] w-full flex-col items-center justify-center gap-4 lg:gap-6">
+              <div class="relative flex h-32 w-32 lg:h-48 lg:w-48 items-center justify-center">
+                <svg class="h-full w-full -rotate-90 transform" viewBox="0 0 36 36">
+                  <circle class="text-gray-200 dark:text-gray-700" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-width="3.5"></circle>
+                  <circle class="text-yellow-500" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-dasharray="15, 100" stroke-dashoffset="0" stroke-linecap="round" stroke-width="3.5"></circle>
+                  <circle class="text-danger" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-dasharray="10, 100" stroke-dashoffset="-15" stroke-linecap="round" stroke-width="3.5"></circle>
+                  <circle class="text-success" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-dasharray="75, 100" stroke-dashoffset="-25" stroke-linecap="round" stroke-width="3.5"></circle>
+                </svg>
+                <div class="absolute flex flex-col items-center">
+                  <span class="text-xl lg:text-3xl font-bold text-text-primary-light dark:text-text-primary-dark">75%</span>
+                  <span class="text-xs lg:text-sm text-text-secondary-light dark:text-text-secondary-dark">Approved</span>
+                </div>
+              </div>
+              <div class="flex w-full justify-around flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                  <div class="h-3 w-3 rounded-full bg-success"></div>
+                  <span class="text-xs lg:text-sm text-text-secondary-light dark:text-text-secondary-dark">Approved</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="h-3 w-3 rounded-full bg-yellow-500"></div>
+                  <span class="text-xs lg:text-sm text-text-secondary-light dark:text-text-secondary-dark">Pending</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="h-3 w-3 rounded-full bg-danger"></div>
+                  <span class="text-xs lg:text-sm text-text-secondary-light dark:text-text-secondary-dark">Rejected</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Activity Table -->
+        <section class="flex flex-col gap-4 rounded-xl bg-surface-light dark:bg-surface-dark p-4 lg:p-6 shadow-soft transition-all duration-300 hover:shadow-lg">
+          <h3 class="text-text-primary-light dark:text-text-primary-dark text-lg font-semibold leading-normal">Recent User Logins</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left min-w-full">
+              <thead>
+                <tr class="border-b border-border-color-light dark:border-border-color-dark">
+                  <th class="py-3 pr-4 text-sm font-semibold text-text-secondary-light dark:text-text-secondary-dark">User</th>
+                  <th class="py-3 px-4 text-sm font-semibold text-text-secondary-light dark:text-text-secondary-dark hidden sm:table-cell">IP Address</th>
+                  <th class="py-3 px-4 text-sm font-semibold text-text-secondary-light dark:text-text-secondary-dark hidden md:table-cell">Location</th>
+                  <th class="py-3 px-4 text-sm font-semibold text-text-secondary-light dark:text-text-secondary-dark">Timestamp</th>
+                  <th class="py-3 pl-4 text-sm font-semibold text-text-secondary-light dark:text-text-secondary-dark">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let login of recentLogins" 
+                    class="border-b border-border-color-light dark:border-border-color-dark hover:bg-background-light dark:hover:bg-background-dark transition-colors duration-200">
+                  <td class="py-4 pr-4">
+                    <div class="flex items-center gap-3">
+                      <img class="h-8 w-8 rounded-full" [alt]="login.name + ' avatar'" [src]="login.avatar"/>
+                      <span class="text-sm font-medium text-text-primary-light dark:text-text-primary-dark">{{ login.name }}</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4 text-sm text-text-secondary-light dark:text-text-secondary-dark hidden sm:table-cell">{{ login.ip }}</td>
+                  <td class="px-4 py-4 text-sm text-text-secondary-light dark:text-text-secondary-dark hidden md:table-cell">{{ login.location }}</td>
+                  <td class="px-4 py-4 text-sm text-text-secondary-light dark:text-text-secondary-dark">{{ login.timestamp }}</td>
+                  <td class="py-4 pl-4">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-all duration-200 hover:scale-105 cursor-pointer"
+                          [class]="getStatusClass(login.status)">
+                      {{ login.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
