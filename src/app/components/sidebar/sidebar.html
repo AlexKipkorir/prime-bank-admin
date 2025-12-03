@@ -1,4 +1,4 @@
-<aside class="flex h-screen flex-col bg-primary text-white transition-all duration-300 sticky top-0"
+<aside class="flex h-screen flex-col bg-primary text-white transition-all duration-300 sticky top-0 z-40"
        [class.w-64]="!isCollapsed"
        [class.w-20]="isCollapsed">
   
@@ -26,10 +26,10 @@
         <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 relative transition-all duration-200 hover:bg-primary-light/30 cursor-pointer"
            (click)="navigateTo('/dashboard')"
            [class.justify-center]="isCollapsed"
-           [class.bg-primary-light/50]="router.url === '/dashboard'">
+           [class.bg-primary-light/50]="isActive('/dashboard')">
           <div class="absolute left-0 top-0 h-full w-1 rounded-r-full bg-white transition-all duration-200"
-               [class.opacity-0]="isCollapsed"
-               [class.w-0]="isCollapsed"></div>
+               [class.opacity-0]="isCollapsed || !isActive('/dashboard')"
+               [class.w-0]="isCollapsed || !isActive('/dashboard')"></div>
           <span class="material-symbols-outlined text-white text-2xl flex-shrink-0">dashboard</span>
           <p class="text-white text-sm font-semibold leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
              [class.w-0]="isCollapsed"
@@ -37,51 +37,71 @@
         </a>
         
         <!-- User Management -->
-        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-primary-light/30 transition-all duration-200 cursor-pointer"
+        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 relative transition-all duration-200 hover:bg-primary-light/30 cursor-pointer"
            (click)="navigateTo('/users')"
-           [class.justify-center]="isCollapsed">
-          <span class="material-symbols-outlined text-white/80 group-hover:text-white text-2xl flex-shrink-0">group</span>
-          <p class="text-white/80 group-hover:text-white text-sm font-medium leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
+           [class.justify-center]="isCollapsed"
+           [class.bg-primary-light/50]="isActive('/users')">
+          <div class="absolute left-0 top-0 h-full w-1 rounded-r-full bg-white transition-all duration-200"
+               [class.opacity-0]="isCollapsed || !isActive('/users')"
+               [class.w-0]="isCollapsed || !isActive('/users')"></div>
+          <span class="material-symbols-outlined text-white text-2xl flex-shrink-0">group</span>
+          <p class="text-white text-sm font-semibold leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
              [class.w-0]="isCollapsed"
              [class.opacity-0]="isCollapsed">User Management</p>
         </a>
         
         <!-- Accounts & Transactions -->
-        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-primary-light/30 transition-all duration-200 cursor-pointer"
+        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 relative transition-all duration-200 hover:bg-primary-light/30 cursor-pointer"
            (click)="navigateTo('/accounts')"
-           [class.justify-center]="isCollapsed">
-          <span class="material-symbols-outlined text-white/80 group-hover:text-white text-2xl flex-shrink-0">account_balance_wallet</span>
-          <p class="text-white/80 group-hover:text-white text-sm font-medium leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
+           [class.justify-center]="isCollapsed"
+           [class.bg-primary-light/50]="isActive('/accounts')">
+          <div class="absolute left-0 top-0 h-full w-1 rounded-r-full bg-white transition-all duration-200"
+               [class.opacity-0]="isCollapsed || !isActive('/accounts')"
+               [class.w-0]="isCollapsed || !isActive('/accounts')"></div>
+          <span class="material-symbols-outlined text-white text-2xl flex-shrink-0">account_balance_wallet</span>
+          <p class="text-white text-sm font-semibold leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
              [class.w-0]="isCollapsed"
              [class.opacity-0]="isCollapsed">Accounts & Transactions</p>
         </a>
         
         <!-- Loan Applications -->
-        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-primary-light/30 transition-all duration-200 cursor-pointer"
+        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 relative transition-all duration-200 hover:bg-primary-light/30 cursor-pointer"
            (click)="navigateTo('/loans')"
-           [class.justify-center]="isCollapsed">
-          <span class="material-symbols-outlined text-white/80 group-hover:text-white text-2xl flex-shrink-0">request_quote</span>
-          <p class="text-white/80 group-hover:text-white text-sm font-medium leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
+           [class.justify-center]="isCollapsed"
+           [class.bg-primary-light/50]="isActive('/loans')">
+          <div class="absolute left-0 top-0 h-full w-1 rounded-r-full bg-white transition-all duration-200"
+               [class.opacity-0]="isCollapsed || !isActive('/loans')"
+               [class.w-0]="isCollapsed || !isActive('/loans')"></div>
+          <span class="material-symbols-outlined text-white text-2xl flex-shrink-0">request_quote</span>
+          <p class="text-white text-sm font-semibold leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
              [class.w-0]="isCollapsed"
              [class.opacity-0]="isCollapsed">Loan Applications</p>
         </a>
         
         <!-- Reports & Analytics -->
-        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-primary-light/30 transition-all duration-200 cursor-pointer"
+        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 relative transition-all duration-200 hover:bg-primary-light/30 cursor-pointer"
            (click)="navigateTo('/reports')"
-           [class.justify-center]="isCollapsed">
-          <span class="material-symbols-outlined text-white/80 group-hover:text-white text-2xl flex-shrink-0">monitoring</span>
-          <p class="text-white/80 group-hover:text-white text-sm font-medium leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
+           [class.justify-center]="isCollapsed"
+           [class.bg-primary-light/50]="isActive('/reports')">
+          <div class="absolute left-0 top-0 h-full w-1 rounded-r-full bg-white transition-all duration-200"
+               [class.opacity-0]="isCollapsed || !isActive('/reports')"
+               [class.w-0]="isCollapsed || !isActive('/reports')"></div>
+          <span class="material-symbols-outlined text-white text-2xl flex-shrink-0">monitoring</span>
+          <p class="text-white text-sm font-semibold leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
              [class.w-0]="isCollapsed"
              [class.opacity-0]="isCollapsed">Reports & Analytics</p>
         </a>
         
         <!-- System Settings -->
-        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-primary-light/30 transition-all duration-200 cursor-pointer"
+        <a class="group flex items-center gap-3 rounded-lg px-3 py-2.5 relative transition-all duration-200 hover:bg-primary-light/30 cursor-pointer"
            (click)="navigateTo('/settings')"
-           [class.justify-center]="isCollapsed">
-          <span class="material-symbols-outlined text-white/80 group-hover:text-white text-2xl flex-shrink-0">settings</span>
-          <p class="text-white/80 group-hover:text-white text-sm font-medium leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
+           [class.justify-center]="isCollapsed"
+           [class.bg-primary-light/50]="isActive('/settings')">
+          <div class="absolute left-0 top-0 h-full w-1 rounded-r-full bg-white transition-all duration-200"
+               [class.opacity-0]="isCollapsed || !isActive('/settings')"
+               [class.w-0]="isCollapsed || !isActive('/settings')"></div>
+          <span class="material-symbols-outlined text-white text-2xl flex-shrink-0">settings</span>
+          <p class="text-white text-sm font-semibold leading-normal transition-all duration-300 overflow-hidden whitespace-nowrap"
              [class.w-0]="isCollapsed"
              [class.opacity-0]="isCollapsed">System Settings</p>
         </a>

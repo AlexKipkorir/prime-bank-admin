@@ -1,0 +1,133 @@
+/* Toast animations */
+.toast-notification {
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+.toast-notification.animate-in {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.toast-notification.animate-out {
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+/* Smooth transitions */
+.toast-notification {
+  transition: all 0.3s ease-in-out;
+}
+
+/* Custom scrollbar for horizontal scrolling */
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e0 transparent;
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background-color: #cbd5e0;
+  border-radius: 3px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background-color: #a0aec0;
+}
+
+/* Dark mode scrollbar */
+.dark .overflow-x-auto {
+  scrollbar-color: #4a5568 transparent;
+}
+
+.dark .overflow-x-auto::-webkit-scrollbar-thumb {
+  background-color: #4a5568;
+}
+
+.dark .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background-color: #718096;
+}
+
+/* Hover effects for cards */
+.hover-lift:hover {
+  transform: translateY(-2px);
+  transition: all 0.3s ease-in-out;
+}
+
+/* Tab animations */
+.tab-transition {
+  transition: all 0.3s ease-in-out;
+}
+
+/* Button hover effects */
+.btn-hover {
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-hover:hover {
+  transform: translateY(-1px);
+}
+
+/* Status badge animations */
+.status-badge {
+  transition: all 0.2s ease-in-out;
+}
+
+.status-badge:hover {
+  transform: scale(1.05);
+}
+
+/* Responsive table adjustments */
+@media (max-width: 640px) {
+  .table-responsive {
+    font-size: 0.75rem;
+  }
+  
+  .table-responsive th,
+  .table-responsive td {
+    padding: 0.5rem;
+  }
+}
+
+/* Sidebar transition adjustments */
+.main-content {
+  transition: margin-left 0.3s ease-in-out;
+}
+
+/* Ensure proper spacing when sidebar is collapsed */
+.ml-20 {
+  margin-left: 5rem;
+}
+
+.ml-64 {
+  margin-left: 16rem;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .mobile-padding {
+    padding: 1rem;
+  }
+  
+  .mobile-text-sm {
+    font-size: 0.875rem;
+  }
+  
+  .mobile-text-xs {
+    font-size: 0.75rem;
+  }
+}
+
+/* Tablet optimizations */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .tablet-padding {
+    padding: 1.5rem;
+  }
+}

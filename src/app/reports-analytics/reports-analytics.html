@@ -1,0 +1,273 @@
+<div class="relative flex min-h-screen w-full flex-row bg-background-light dark:bg-background-dark text-text-primary-light dark:text-text-primary-dark">
+  <!-- Top Loading Progress Bar -->
+  <div *ngIf="isLoading" class="fixed top-0 left-0 right-0 z-50 h-1 bg-gray-200 dark:bg-gray-700 overflow-hidden">
+    <div class="h-full bg-primary shimmer-progress"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="fixed top-4 right-4 z-[100] space-y-3 max-w-sm w-full">
+    <div *ngFor="let toast of toasts" 
+         class="toast-notification transform transition-all duration-300 ease-in-out"
+         [class]="getToastClass(toast.type)"
+         [class.animate-in]="toast.visible"
+         [class.animate-out]="!toast.visible">
+      <div class="flex items-start gap-3">
+        <div class="flex-shrink-0">
+          <span class="material-symbols-outlined text-lg" [class]="getToastIconClass(toast.type)">
+            {{ getToastIcon(toast.type) }}
+          </span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium" [class]="getToastTitleClass(toast.type)">
+            {{ toast.title }}
+          </p>
+          <p class="text-sm opacity-90 mt-1">{{ toast.message }}</p>
+        </div>
+        <button 
+          class="flex-shrink-0 p-1 hover:bg-black hover:bg-opacity-10 rounded-full transition-colors"
+          (click)="removeToast(toast.id)"
+        >
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Content Area -->
+  <main class="flex flex-1 flex-col overflow-hidden">
+    
+    
+    <!-- Reports & Analytics Content -->
+    <div class="flex-1 overflow-y-auto p-4 lg:p-6 xl:p-8">
+      <div class="flex flex-col gap-6 lg:gap-8 max-w-full">
+        <!-- Page Heading & ToolBar -->
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="text-gray-900 dark:text-white text-2xl lg:text-3xl font-bold leading-tight">Reports & Analytics</h1>
+            <p class="text-gray-500 dark:text-gray-400 text-sm lg:text-base font-normal">Comprehensive insights into Prime Bank's digital operations.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="hidden sm:flex items-center bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+              <button 
+                class="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-primary transition-colors"
+                (click)="setPeriod('today')"
+                [class.bg-primary/10]="selectedPeriod === 'today'"
+                [class.text-primary]="selectedPeriod === 'today'"
+              >
+                Today
+              </button>
+              <button 
+                class="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-primary transition-colors"
+                (click)="setPeriod('this-week')"
+                [class.bg-primary/10]="selectedPeriod === 'this-week'"
+                [class.text-primary]="selectedPeriod === 'this-week'"
+              >
+                This Week
+              </button>
+              <button 
+                class="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-primary transition-colors rounded-md m-1"
+                (click)="setPeriod('this-month')"
+                [class.bg-primary/10]="selectedPeriod === 'this-month'"
+                [class.text-primary]="selectedPeriod === 'this-month'"
+              >
+                This Month
+              </button>
+              <button 
+                class="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-primary transition-colors flex items-center gap-1"
+                (click)="setPeriod('custom')"
+              >
+                <span class="material-symbols-outlined text-base">calendar_month</span>
+                Custom
+              </button>
+            </div>
+            <button 
+              class="p-2 rounded-lg bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-primary border border-gray-200 dark:border-gray-700 shadow-sm transition-all duration-200 hover:scale-105"
+              (click)="refreshData()"
+              title="Refresh Data"
+            >
+              <span class="material-symbols-outlined text-xl">refresh</span>
+            </button>
+            <button 
+              class="p-2 rounded-lg bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-primary border border-gray-200 dark:border-gray-700 shadow-sm transition-all duration-200 hover:scale-105"
+              title="Download Reports"
+            >
+              <span class="material-symbols-outlined text-xl">download</span>
+            </button>
+            <div class="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
+              <span class="text-sm text-gray-500 dark:text-gray-400">Live</span>
+              <button 
+                class="p-1 text-gray-400 dark:text-gray-500 transition-colors"
+                (click)="toggleLiveMode()"
+                [class.text-primary]="isLiveMode"
+              >
+                <span class="material-symbols-outlined text-2xl">
+                  {{ isLiveMode ? 'toggle_on' : 'toggle_off' }}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 lg:gap-6">
+          <div *ngFor="let card of statCards" 
+               class="flex flex-col gap-2 rounded-2xl p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+            <!-- Skeleton Loader -->
+            <div *ngIf="isLoading" class="skeleton-loader">
+              <div class="skeleton-line h-4 w-24 mb-2"></div>
+              <div class="skeleton-line h-6 w-16 mb-1"></div>
+              <div class="skeleton-line h-4 w-12"></div>
+            </div>
+
+            <!-- Actual Content -->
+            <div *ngIf="!isLoading">
+              <p class="text-gray-600 dark:text-gray-300 text-sm font-medium">{{ card.title }}</p>
+              <p class="text-gray-900 dark:text-white tracking-light text-xl lg:text-2xl font-bold">
+                {{ formatCurrency(card.value) }}
+              </p>
+              <p class="text-sm font-medium transition-all duration-200"
+                 [class.text-green-600]="card.changeType === 'positive'"
+                 [class.text-red-500]="card.changeType === 'negative'">
+                {{ card.change }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+          <!-- Line Chart -->
+          <div class="flex flex-col gap-2 rounded-2xl border bg-white dark:bg-gray-800 dark:border-gray-700 p-4 lg:p-6 shadow-sm">
+            <!-- Skeleton Loader -->
+            <div *ngIf="isChartLoading" class="skeleton-loader">
+              <div class="skeleton-line h-5 w-48 mb-2"></div>
+              <div class="skeleton-line h-8 w-32 mb-4"></div>
+              <div class="skeleton-chart h-40 rounded-lg"></div>
+            </div>
+
+            <!-- Actual Content -->
+            <div *ngIf="!isChartLoading">
+              <p class="text-gray-800 dark:text-white text-base font-semibold">Loan Trends Over Time</p>
+              <p class="text-gray-900 dark:text-white tracking-light text-2xl lg:text-3xl font-bold">4,890 Total</p>
+              <div class="flex gap-2 items-center">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">This Month</p>
+                <p class="text-green-600 text-sm font-medium">+5.1%</p>
+              </div>
+              <div class="flex min-h-[220px] flex-1 flex-col justify-end pt-4" #lineChart>
+                <svg fill="none" preserveAspectRatio="none" viewBox="-3 0 478 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0 109C18.1538 109 18.1538 21 36.3077 21C54.4615 21 54.4615 41 72.6154 41C90.7692 41 90.7692 93 108.923 93C127.077 93 127.077 33 145.231 33C163.385 33 163.385 101 181.538 101C199.692 101 199.692 61 217.846 61C236 61 236 45 254.154 45C272.308 45 272.308 121 290.462 121C308.615 121 308.615 149 326.769 149C344.923 149 344.923 1 363.077 1C381.231 1 381.231 81 399.385 81C417.538 81 417.538 129 435.692 129C453.846 129 453.846 25 472 25V149H0V109Z" fill="url(#paint0_linear_chart)"></path>
+                  <path d="M0 109C18.1538 109 18.1538 21 36.3077 21C54.4615 21 54.4615 41 72.6154 41C90.7692 41 90.7692 93 108.923 93C127.077 93 127.077 33 145.231 33C163.385 33 163.385 101 181.538 101C199.692 101 199.692 61 217.846 61C236 61 236 45 254.154 45C272.308 45 272.308 121 290.462 121C308.615 121 308.615 149 326.769 149C344.923 149 344.923 1 363.077 1C381.231 1 381.231 81 399.385 81C417.538 81 417.538 129 435.692 129C453.846 129 453.846 25 472 25" stroke="#004aad" stroke-linecap="round" stroke-width="3"></path>
+                  <defs>
+                    <linearGradient gradientUnits="userSpaceOnUse" id="paint0_linear_chart" x1="236" x2="236" y1="1" y2="149">
+                      <stop stop-color="#004aad" stop-opacity="0.2"></stop>
+                      <stop offset="1" stop-color="#004aad" stop-opacity="0"></stop>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar Chart -->
+          <div class="flex flex-col gap-2 rounded-2xl border bg-white dark:bg-gray-800 dark:border-gray-700 p-4 lg:p-6 shadow-sm">
+            <!-- Skeleton Loader -->
+            <div *ngIf="isChartLoading" class="skeleton-loader">
+              <div class="skeleton-line h-5 w-48 mb-2"></div>
+              <div class="skeleton-line h-4 w-64 mb-6"></div>
+              <div class="space-y-4">
+                <div *ngFor="let i of [1,2,3,4]" class="flex items-center gap-4">
+                  <div class="skeleton-line h-4 w-20"></div>
+                  <div class="skeleton-line h-8 flex-1 rounded-lg"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actual Content -->
+            <div *ngIf="!isChartLoading">
+              <p class="text-gray-800 dark:text-white text-base font-semibold">Loan Performance by Type</p>
+              <p class="text-gray-500 dark:text-gray-400 text-sm">Approved, Rejected, and Pending counts for major loan categories.</p>
+              <div class="flex flex-col min-h-[220px] flex-1 gap-4 pt-6 lg:pt-8" #barChart>
+                <div *ngFor="let data of barChartData" class="flex items-center gap-4">
+                  <p class="text-sm font-medium w-20 lg:w-28 text-right text-gray-500 dark:text-gray-400">{{ data.type }}</p>
+                  <div class="flex-1 h-6 lg:h-8 rounded-lg bg-gray-200 dark:bg-gray-700 flex overflow-hidden shadow-inner">
+                    <div class="bar-segment bg-primary h-full transition-all duration-1000" 
+                         [style.width]="getApprovedWidth(data.approved, data.rejected, data.pending)"></div>
+                    <div class="bar-segment bg-red-500 h-full transition-all duration-1000" 
+                         [style.width]="getRejectedWidth(data.approved, data.rejected, data.pending)"></div>
+                    <div class="bar-segment bg-yellow-400 h-full transition-all duration-1000" 
+                         [style.width]="getPendingWidth(data.approved, data.rejected, data.pending)"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reports Table -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
+          <!-- Table Header -->
+          <div class="p-4 lg:p-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Generated Reports</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Summary of recently generated reports for deeper data inspection.</p>
+          </div>
+
+          <!-- Skeleton Loader -->
+          <div *ngIf="isTableLoading" class="skeleton-loader p-6 space-y-4">
+            <div *ngFor="let i of [1,2,3,4]" class="flex items-center justify-between">
+              <div class="space-y-2 flex-1">
+                <div class="skeleton-line h-4 w-48"></div>
+                <div class="skeleton-line h-3 w-32"></div>
+              </div>
+              <div class="skeleton-line h-8 w-24 rounded-lg"></div>
+            </div>
+          </div>
+
+          <!-- Actual Table -->
+          <div *ngIf="!isTableLoading" class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50 dark:bg-gray-700/50 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <tr>
+                  <th class="px-4 lg:px-6 py-3" scope="col">Report Type</th>
+                  <th class="px-4 lg:px-6 py-3" scope="col">Period</th>
+                  <th class="px-4 lg:px-6 py-3" scope="col">Generated By</th>
+                  <th class="px-4 lg:px-6 py-3" scope="col">Last Updated</th>
+                  <th class="px-4 lg:px-6 py-3" scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let report of reports" 
+                    class="border-t border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200">
+                  <td class="px-4 lg:px-6 py-4 font-medium text-gray-800 dark:text-gray-200">{{ report.type }}</td>
+                  <td class="px-4 lg:px-6 py-4 text-gray-600 dark:text-gray-400">{{ report.period }}</td>
+                  <td class="px-4 lg:px-6 py-4 text-gray-600 dark:text-gray-400">{{ report.generatedBy }}</td>
+                  <td class="px-4 lg:px-6 py-4 text-gray-600 dark:text-gray-400">{{ report.lastUpdated }}</td>
+                  <td class="px-4 lg:px-6 py-4">
+                    <div class="flex gap-2 flex-wrap">
+                      <button 
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-primary bg-primary/10 hover:bg-primary/20 transition-all duration-200 hover:scale-105"
+                        (click)="downloadReport(report)"
+                      >
+                        <span class="material-symbols-outlined text-base">download</span>
+                        Download
+                      </button>
+                      <button 
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200 hover:scale-105"
+                        (click)="shareReport(report)"
+                      >
+                        <span class="material-symbols-outlined text-base">share</span>
+                        Share
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

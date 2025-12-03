@@ -1,0 +1,417 @@
+<div class="relative flex min-h-screen w-full flex-row bg-background-light dark:bg-background-dark text-text-primary-light dark:text-text-primary-dark" (click)="closeAllMenus()">
+  <!-- Toast Notifications -->
+  <div class="fixed top-4 right-4 z-[100] space-y-3 max-w-sm w-full">
+    <div *ngFor="let toast of toasts" 
+         class="toast-notification transform transition-all duration-300 ease-in-out"
+         [class]="getToastClass(toast.type)"
+         [class.animate-in]="toast.visible"
+         [class.animate-out]="!toast.visible">
+      <div class="flex items-start gap-3">
+        <div class="flex-shrink-0">
+          <span class="material-symbols-outlined text-lg" [class]="getToastIconClass(toast.type)">
+            {{ getToastIcon(toast.type) }}
+          </span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium" [class]="getToastTitleClass(toast.type)">
+            {{ toast.title }}
+          </p>
+          <p class="text-sm opacity-90 mt-1">{{ toast.message }}</p>
+        </div>
+        <button 
+          class="flex-shrink-0 p-1 hover:bg-black hover:bg-opacity-10 rounded-full transition-colors"
+          (click)="removeToast(toast.id)"
+        >
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Content Area -->
+   <main class="flex flex-1 flex-col overflow-hidden">
+
+    
+    <!-- Header -->
+    <!-- <app-header></app-header> -->
+
+    <!-- Accounts & Transactions Content -->
+    <div class="flex-1 overflow-y-auto p-4 lg:p-8">
+      <div class="flex flex-col xl:flex-row gap-6 lg:gap-8 max-w-full">
+        <!-- Left/Main column -->
+        <div class="flex-1 flex flex-col gap-6 lg:gap-8 min-w-0">
+          <!-- Page Heading -->
+          <div>
+            <h1 class="text-[#111418] dark:text-white text-2xl lg:text-4xl font-black leading-tight tracking-[-0.033em]">
+              Accounts & Transactions
+            </h1>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+            <div class="flex flex-col gap-2 rounded-xl p-4 lg:p-6 bg-white dark:bg-gray-800 border border-[#dce0e5] dark:border-gray-700 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <p class="text-[#637588] dark:text-gray-300 text-sm lg:text-base font-medium leading-normal">Total Accounts</p>
+              <p class="text-[#111418] dark:text-white tracking-light text-xl lg:text-3xl font-bold leading-tight">{{ stats.totalAccounts.toLocaleString() }}</p>
+            </div>
+            <div class="flex flex-col gap-2 rounded-xl p-4 lg:p-6 bg-white dark:bg-gray-800 border border-[#dce0e5] dark:border-gray-700 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <p class="text-[#637588] dark:text-gray-300 text-sm lg:text-base font-medium leading-normal">Active Accounts</p>
+              <p class="text-[#111418] dark:text-white tracking-light text-xl lg:text-3xl font-bold leading-tight">{{ stats.activeAccounts.toLocaleString() }}</p>
+            </div>
+            <div class="flex flex-col gap-2 rounded-xl p-4 lg:p-6 bg-white dark:bg-gray-800 border border-[#dce0e5] dark:border-gray-700 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <p class="text-[#637588] dark:text-gray-300 text-sm lg:text-base font-medium leading-normal">Pending Verifications</p>
+              <p class="text-[#111418] dark:text-white tracking-light text-xl lg:text-3xl font-bold leading-tight">{{ stats.pendingAccounts.toLocaleString() }}</p>
+            </div>
+            <div class="flex flex-col gap-2 rounded-xl p-4 lg:p-6 bg-white dark:bg-gray-800 border border-[#dce0e5] dark:border-gray-700 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <p class="text-[#637588] dark:text-gray-300 text-sm lg:text-base font-medium leading-normal">Total Balance</p>
+              <p class="text-[#111418] dark:text-white tracking-light text-xl lg:text-3xl font-bold leading-tight">{{ formatCurrency(stats.totalBalance) }}</p>
+            </div>
+          </div>
+
+          <!-- Account List Section -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-4 lg:p-6 border border-[#dce0e5] dark:border-gray-700">
+            <!-- ToolBar -->
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4 lg:mb-6">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap w-full lg:w-auto">
+                <!-- Search -->
+                <div class="relative w-full sm:w-64">
+                  <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <span class="material-symbols-outlined text-gray-400">search</span>
+                  </div>
+                  <input 
+                    class="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-primary focus:border-primary transition-all duration-200"
+                    placeholder="Search by name or account..." 
+                    type="text"
+                    [(ngModel)]="searchTerm"
+                    (input)="currentPage = 1"
+                  />
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                  <!-- Status Filter -->
+                  <select 
+                    class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary transition-all duration-200 w-full sm:w-auto"
+                    [(ngModel)]="statusFilter"
+                    (change)="currentPage = 1"
+                  >
+                    <option value="all">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="frozen">Frozen</option>
+                    <option value="pending">Pending</option>
+                    <option value="blocked">Blocked</option>
+                  </select>
+
+                  <!-- Type Filter -->
+                  <select 
+                    class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary transition-all duration-200 w-full sm:w-auto"
+                    [(ngModel)]="typeFilter"
+                    (change)="currentPage = 1"
+                  >
+                    <option value="all">All Types</option>
+                    <option value="Savings">Savings</option>
+                    <option value="Checking">Checking</option>
+                    <option value="Investment">Investment</option>
+                    <option value="Business">Business</option>
+                  </select>
+
+                  <!-- Clear Filters -->
+                  <button 
+                    class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-[#111418] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 w-full sm:w-auto"
+                    (click)="clearFilters()"
+                  >
+                    <span class="material-symbols-outlined text-base">clear_all</span>
+                    <span class="hidden sm:inline">Clear Filters</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
+                <!-- Download -->
+                <button 
+                  class="p-2 text-[#637588] dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200 hover:scale-105"
+                  (click)="downloadAccounts()"
+                  title="Download Accounts"
+                >
+                  <span class="material-symbols-outlined">download</span>
+                </button>
+
+                <!-- Refresh -->
+                <button 
+                  class="p-2 text-[#637588] dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200 hover:scale-105"
+                  (click)="refreshAccounts()"
+                  title="Refresh Data"
+                >
+                  <span class="material-symbols-outlined">refresh</span>
+                </button>
+
+                <!-- New Account -->
+                <button 
+                  class="flex items-center justify-center gap-2 rounded-lg h-10 bg-primary text-white text-sm font-bold px-4 hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md w-full sm:w-auto"
+                  (click)="openAddAccountModal()"
+                >
+                  <span class="material-symbols-outlined text-xl">add</span>
+                  <span class="truncate hidden sm:inline">New Account</span>
+                  <span class="truncate sm:hidden">Add Account</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[800px] text-left">
+                <thead class="border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                  <tr>
+                    <th class="px-4 lg:px-6 py-3 text-[#637588] dark:text-gray-400 text-xs lg:text-sm font-medium uppercase tracking-wider">Account Number</th>
+                    <th class="px-4 lg:px-6 py-3 text-[#637588] dark:text-gray-400 text-xs lg:text-sm font-medium uppercase tracking-wider">Account Holder</th>
+                    <th class="px-4 lg:px-6 py-3 text-[#637588] dark:text-gray-400 text-xs lg:text-sm font-medium uppercase tracking-wider">Account Type</th>
+                    <th class="px-4 lg:px-6 py-3 text-[#637588] dark:text-gray-400 text-xs lg:text-sm font-medium uppercase tracking-wider">Status</th>
+                    <th class="px-4 lg:px-6 py-3 text-[#637588] dark:text-gray-400 text-xs lg:text-sm font-medium uppercase tracking-wider text-right">Balance</th>
+                    <th class="px-4 lg:px-6 py-3 text-[#637588] dark:text-gray-400 text-xs lg:text-sm font-medium uppercase tracking-wider">Last Activity</th>
+                    <th class="px-4 lg:px-6 py-3 text-[#637588] dark:text-gray-400 text-xs lg:text-sm font-medium uppercase tracking-wider text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let account of paginatedAccounts" 
+                      class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200">
+                    <td class="h-16 lg:h-18 px-4 lg:px-6 py-2 lg:py-4 text-[#637588] dark:text-gray-400 text-sm font-mono">{{ account.accountNumber }}</td>
+                    <td class="h-16 lg:h-18 px-4 lg:px-6 py-2 lg:py-4">
+                      <div>
+                        <div class="text-[#111418] dark:text-white text-sm font-medium">{{ account.accountHolder }}</div>
+                        <div class="text-[#637588] dark:text-gray-400 text-xs">{{ account.holderEmail }}</div>
+                      </div>
+                    </td>
+                    <td class="h-16 lg:h-18 px-4 lg:px-6 py-2 lg:py-4 text-[#637588] dark:text-gray-400 text-sm">{{ account.accountType }}</td>
+                    <td class="h-16 lg:h-18 px-4 lg:px-6 py-2 lg:py-4 text-sm">
+                      <span class="inline-flex items-center px-2 lg:px-3 py-1 rounded-full text-xs lg:text-sm font-medium transition-all duration-200"
+                            [class]="getStatusClass(account.status)">
+                        {{ account.status | titlecase }}
+                      </span>
+                    </td>
+                    <td class="h-16 lg:h-18 px-4 lg:px-6 py-2 lg:py-4 text-[#111418] dark:text-white text-sm text-right font-semibold">
+                      {{ formatCurrency(account.balance) }}
+                    </td>
+                    <td class="h-16 lg:h-18 px-4 lg:px-6 py-2 lg:py-4 text-[#637588] dark:text-gray-400 text-sm">{{ account.lastActivity }}</td>
+                    <td class="h-16 lg:h-18 px-4 lg:px-6 py-2 lg:py-4 text-center relative">
+                      <button 
+                        class="p-1.5 text-gray-500 hover:text-primary rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200"
+                        (click)="toggleActionMenu(account.id, $event)"
+                        title="Actions"
+                      >
+                        <span class="material-symbols-outlined text-lg">more_horiz</span>
+                      </button>
+
+                      <!-- Action Menu -->
+                      <div *ngIf="showActionMenu[account.id]" 
+                           class="absolute right-4 mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10 py-1">
+                        <button 
+                          class="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                          (click)="viewAccountDetails(account)"
+                        >
+                          <span class="material-symbols-outlined text-lg">visibility</span>
+                          View Details
+                        </button>
+                        <div class="border-t border-gray-200 dark:border-gray-600 my-1"></div>
+                        <button 
+                          *ngIf="account.status !== 'active'"
+                          class="w-full text-left px-4 py-2 text-sm text-green-600 dark:text-green-400 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                          (click)="activateAccount(account)"
+                        >
+                          <span class="material-symbols-outlined text-lg">check_circle</span>
+                          Activate
+                        </button>
+                        <button 
+                          *ngIf="account.status !== 'frozen'"
+                          class="w-full text-left px-4 py-2 text-sm text-yellow-600 dark:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                          (click)="freezeAccount(account)"
+                        >
+                          <span class="material-symbols-outlined text-lg">pause_circle</span>
+                          Freeze
+                        </button>
+                        <button 
+                          *ngIf="account.status !== 'blocked'"
+                          class="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                          (click)="blockAccount(account)"
+                        >
+                          <span class="material-symbols-outlined text-lg">block</span>
+                          Block
+                        </button>
+                        <div class="border-t border-gray-200 dark:border-gray-600 my-1"></div>
+                        <button 
+                          class="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                          (click)="deleteAccount(account)"
+                        >
+                          <span class="material-symbols-outlined text-lg">delete</span>
+                          Delete Account
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Empty State -->
+                  <tr *ngIf="filteredAccounts.length === 0">
+                    <td colspan="7" class="px-6 py-12 text-center">
+                      <div class="flex flex-col items-center gap-3">
+                        <span class="material-symbols-outlined text-4xl text-gray-400">account_balance</span>
+                        <p class="text-gray-500 dark:text-gray-400 text-lg">No accounts found</p>
+                        <p class="text-gray-400 dark:text-gray-500 text-sm">Try adjusting your search or filters</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex flex-col sm:flex-row items-center justify-between px-4 lg:px-6 py-3 border-t border-gray-200 dark:border-gray-700 gap-3">
+              <button 
+                class="flex items-center justify-center gap-2 px-3 lg:px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+                (click)="previousPage()"
+                [disabled]="currentPage === 1"
+              >
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span class="hidden sm:inline">Previous</span>
+              </button>
+
+              <span class="text-sm text-gray-700 dark:text-gray-400 text-center">
+                Page {{ currentPage }} of {{ totalPages }}
+              </span>
+
+              <button 
+                class="flex items-center justify-center gap-2 px-3 lg:px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+                (click)="nextPage()"
+                [disabled]="currentPage === totalPages"
+              >
+                <span class="hidden sm:inline">Next</span>
+                <span class="material-symbols-outlined">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <aside class="w-full xl:w-80 flex-shrink-0 flex flex-col gap-6">
+          <!-- Recent Transactions -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-4 lg:p-6 border border-[#dce0e5] dark:border-gray-700">
+            <h3 class="text-lg font-bold text-[#111418] dark:text-white mb-4">Recent Transactions</h3>
+            <div class="space-y-4">
+              <div *ngFor="let transaction of transactions" class="flex items-center gap-3 lg:gap-4">
+                <div class="p-2 lg:p-3 rounded-full flex-shrink-0" [class]="getTransactionClass(transaction.type)">
+                  <span class="material-symbols-outlined text-lg">{{ getTransactionIcon(transaction.type) }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-medium text-[#111418] dark:text-white text-sm lg:text-base truncate">{{ transaction.type | titlecase }}</p>
+                  <p class="text-xs lg:text-sm text-[#637588] dark:text-gray-400 truncate">{{ transaction.description }}</p>
+                </div>
+                <p class="font-semibold text-sm lg:text-base flex-shrink-0"
+                   [class.text-green-600]="transaction.amount > 0"
+                   [class.text-red-600]="transaction.amount < 0"
+                   [class.text-gray-700]="transaction.amount === 0">
+                  {{ formatTransactionAmount(transaction.amount) }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top 5 Account Balances -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-4 lg:p-6 border border-[#dce0e5] dark:border-gray-700">
+            <h3 class="text-lg font-bold text-[#111418] dark:text-white mb-4">Top 5 Account Balances</h3>
+            <div class="space-y-3">
+              <div *ngFor="let account of topAccounts" class="flex justify-between items-center text-sm">
+                <p class="text-[#111418] dark:text-white truncate flex-1 mr-2">{{ account.accountHolder }}</p>
+                <p class="text-[#637588] dark:text-gray-400 flex-shrink-0">{{ formatCurrency(account.balance) }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flagged Transactions -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-4 lg:p-6 border border-red-300 dark:border-red-700">
+            <h3 class="text-lg font-bold text-red-600 dark:text-red-400 mb-4">Flagged Transactions</h3>
+            <div class="text-center py-4">
+              <span class="material-symbols-outlined text-4xl lg:text-5xl text-gray-400">texture</span>
+              <p class="mt-2 text-sm text-[#637588] dark:text-gray-400">No flagged transactions at the moment.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Account Modal -->
+<div *ngIf="showAddAccountModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white dark:bg-[#1C252E] rounded-xl shadow-2xl max-w-md w-full p-6 transform transition-all duration-300 scale-100">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Create New Account</h3>
+      <button 
+        class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+        (click)="closeAddAccountModal()"
+      >
+        <span class="material-symbols-outlined text-gray-500 dark:text-gray-400">close</span>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Account Holder Name</label>
+        <input 
+          type="text" 
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary"
+          [(ngModel)]="newAccount.accountHolder"
+          placeholder="Enter full name"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email Address</label>
+        <input 
+          type="email" 
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary"
+          [(ngModel)]="newAccount.holderEmail"
+          placeholder="Enter email address"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Account Type</label>
+        <select 
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary"
+          [(ngModel)]="newAccount.accountType"
+        >
+          <option value="Savings">Savings</option>
+          <option value="Checking">Checking</option>
+          <option value="Investment">Investment</option>
+          <option value="Business">Business</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Initial Balance</label>
+        <input 
+          type="number" 
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary"
+          [(ngModel)]="newAccount.initialBalance"
+          placeholder="0.00"
+          min="0"
+          step="0.01"
+        />
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-6">
+      <button 
+        class="flex-1 px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+        (click)="closeAddAccountModal()"
+      >
+        Cancel
+      </button>
+      <button 
+        class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors"
+        (click)="addAccount()"
+      >
+        Create Account
+      </button>
+    </div>
+  </div>
+</div>

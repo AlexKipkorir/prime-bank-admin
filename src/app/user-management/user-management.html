@@ -1,0 +1,339 @@
+<div class="relative flex min-h-screen w-full flex-row bg-background-light dark:bg-background-dark text-text-primary-light dark:text-text-primary-dark">
+  <!-- Toast Notifications -->
+  <div class="fixed top-4 right-4 z-[100] space-y-3 max-w-sm w-full">
+    <div *ngFor="let toast of toasts" 
+         class="toast-notification transform transition-all duration-300 ease-in-out"
+         [class]="getToastClass(toast.type)"
+         [class.animate-in]="toast.visible"
+         [class.animate-out]="!toast.visible">
+      <div class="flex items-start gap-3">
+        <div class="flex-shrink-0">
+          <span class="material-symbols-outlined text-lg" [class]="getToastIconClass(toast.type)">
+            {{ getToastIcon(toast.type) }}
+          </span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium" [class]="getToastTitleClass(toast.type)">
+            {{ toast.title }}
+          </p>
+          <p class="text-sm opacity-90 mt-1">{{ toast.message }}</p>
+        </div>
+        <button 
+          class="flex-shrink-0 p-1 hover:bg-black hover:bg-opacity-10 rounded-full transition-colors"
+          (click)="removeToast(toast.id)"
+        >
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Content Area -->
+  <main class="flex flex-1 flex-col overflow-hidden">
+    
+    <!-- Header -->
+    <!-- <app-header></app-header> -->
+
+    <!-- User Management Content -->
+    <div class="flex-1 overflow-y-auto p-4 lg:p-8">
+      <div class="flex flex-col gap-6 max-w-full">
+        <!-- Page Heading -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h1 class="text-[#111418] dark:text-white text-2xl lg:text-4xl font-black leading-tight tracking-[-0.033em]">
+            User Management
+          </h1>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 p-4 bg-white dark:bg-[#1C252E] rounded-xl shadow-sm">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap w-full lg:w-auto">
+            <!-- Search -->
+            <div class="relative w-full sm:w-64">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+              <input 
+                class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary transition-all duration-200"
+                placeholder="Search users..." 
+                type="text"
+                [(ngModel)]="searchTerm"
+                (input)="currentPage = 1"
+              />
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+              <!-- Status Filter -->
+              <select 
+                class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary transition-all duration-200 w-full sm:w-auto"
+                [(ngModel)]="statusFilter"
+                (change)="currentPage = 1"
+              >
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+                <option value="pending">Pending</option>
+              </select>
+
+              <!-- Role Filter -->
+              <select 
+                class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary transition-all duration-200 w-full sm:w-auto"
+                [(ngModel)]="roleFilter"
+                (change)="currentPage = 1"
+              >
+                <option value="all">All Roles</option>
+                <option value="Administrator">Administrator</option>
+                <option value="Manager">Manager</option>
+                <option value="Analyst">Analyst</option>
+              </select>
+
+              <!-- Clear Filters -->
+              <button 
+                class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-[#111418] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 w-full sm:w-auto"
+                (click)="clearFilters()"
+              >
+                <span class="material-symbols-outlined text-base">clear_all</span>
+                <span class="hidden sm:inline">Clear Filters</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
+            <!-- Download -->
+            <button 
+              class="p-2 text-[#637588] dark:text-[#A6B3C1] hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-all duration-200 hover:scale-105"
+              (click)="downloadUsers()"
+              title="Download Users"
+            >
+              <span class="material-symbols-outlined">download</span>
+            </button>
+
+            <!-- Refresh -->
+            <button 
+              class="p-2 text-[#637588] dark:text-[#A6B3C1] hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-all duration-200 hover:scale-105"
+              (click)="refreshUsers()"
+              title="Refresh Data"
+            >
+              <span class="material-symbols-outlined">refresh</span>
+            </button>
+
+            <!-- Add New User -->
+            <button 
+              class="flex items-center justify-center gap-2 rounded-lg h-10 bg-primary text-white text-sm font-bold px-4 hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md w-full sm:w-auto"
+              (click)="openAddUserModal()"
+            >
+              <span class="material-symbols-outlined text-xl">add</span>
+              <span class="truncate hidden sm:inline">Add New User</span>
+              <span class="truncate sm:hidden">Add User</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+          <div class="flex flex-col gap-2 rounded-xl p-4 lg:p-6 bg-white dark:bg-[#1C252E] border border-transparent dark:border-gray-700 shadow-sm transition-all duration-300 hover:shadow-lg">
+            <p class="text-[#637588] dark:text-[#A6B3C1] text-sm lg:text-base font-medium">Total Users</p>
+            <p class="text-[#111418] dark:text-white tracking-tight text-xl lg:text-3xl font-bold">{{ stats.totalUsers }}</p>
+          </div>
+          <div class="flex flex-col gap-2 rounded-xl p-4 lg:p-6 bg-white dark:bg-[#1C252E] border border-transparent dark:border-gray-700 shadow-sm transition-all duration-300 hover:shadow-lg">
+            <p class="text-[#637588] dark:text-[#A6B3C1] text-sm lg:text-base font-medium">Active Users</p>
+            <p class="text-[#111418] dark:text-white tracking-tight text-xl lg:text-3xl font-bold">{{ stats.activeUsers }}</p>
+          </div>
+          <div class="flex flex-col gap-2 rounded-xl p-4 lg:p-6 bg-white dark:bg-[#1C252E] border border-transparent dark:border-gray-700 shadow-sm transition-all duration-300 hover:shadow-lg">
+            <p class="text-[#637588] dark:text-[#A6B3C1] text-sm lg:text-base font-medium">Pending Invites</p>
+            <p class="text-[#111418] dark:text-white tracking-tight text-xl lg:text-3xl font-bold">{{ stats.pendingUsers }}</p>
+          </div>
+          <div class="flex flex-col gap-2 rounded-xl p-4 lg:p-6 bg-white dark:bg-[#1C252E] border border-transparent dark:border-gray-700 shadow-sm transition-all duration-300 hover:shadow-lg">
+            <p class="text-[#637588] dark:text-[#A6B3C1] text-sm lg:text-base font-medium">Suspended Accounts</p>
+            <p class="text-[#111418] dark:text-white tracking-tight text-xl lg:text-3xl font-bold">{{ stats.suspendedUsers }}</p>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-hidden rounded-xl bg-white dark:bg-[#1C252E] shadow-sm transition-all duration-300 hover:shadow-lg">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[800px]">
+              <thead class="bg-gray-50 dark:bg-gray-800">
+                <tr>
+                  <th class="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
+                  <th class="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                  <th class="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Role</th>
+                  <th class="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Last Login</th>
+                  <th class="px-4 lg:px-6 py-3 lg:py-4 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                <tr *ngFor="let user of filteredUsers" 
+                    class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors duration-200">
+                  <td class="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
+                    <div class="flex items-center gap-3">
+                      <img class="h-8 w-8 lg:h-10 lg:w-10 rounded-full" [alt]="user.name + ' avatar'" [src]="user.avatar"/>
+                      <div class="min-w-0">
+                        <div class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ user.name }}</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400 truncate">{{ user.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-1 lg:px-3 lg:py-1 rounded-full text-xs lg:text-sm font-medium transition-all duration-200"
+                          [class]="getStatusClass(user.status)">
+                      <span class="w-2 h-2 mr-1 lg:mr-2 rounded-full" [class]="getStatusDotClass(user.status)"></span>
+                      <span class="hidden sm:inline">{{ user.status | titlecase }}</span>
+                      <span class="sm:hidden">{{ user.status | slice:0:1 | uppercase }}</span>
+                    </span>
+                  </td>
+                  <td class="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ user.role }}</td>
+                  <td class="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ user.lastLogin }}</td>
+                  <td class="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <div class="flex items-center justify-end gap-1 lg:gap-2">
+                      <!-- Edit -->
+                      <button 
+                        class="p-1 lg:p-2 text-gray-500 hover:text-primary rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-110"
+                        (click)="editUser(user)"
+                        title="Edit User"
+                      >
+                        <span class="material-symbols-outlined text-lg lg:text-xl">edit</span>
+                      </button>
+
+                      <!-- Block/Activate -->
+                      <button 
+                        class="p-1 lg:p-2 text-gray-500 hover:text-yellow-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-110"
+                        (click)="toggleUserStatus(user)"
+                        [title]="user.status === 'active' ? 'Suspend User' : 'Activate User'"
+                      >
+                        <span class="material-symbols-outlined text-lg lg:text-xl">
+                          {{ user.status === 'active' ? 'block' : 'check_circle' }}
+                        </span>
+                      </button>
+
+                      <!-- Delete -->
+                      <button 
+                        class="p-1 lg:p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-110"
+                        (click)="deleteUser(user)"
+                        title="Delete User"
+                      >
+                        <span class="material-symbols-outlined text-lg lg:text-xl">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Empty State -->
+                <tr *ngIf="filteredUsers.length === 0">
+                  <td colspan="5" class="px-6 py-12 text-center">
+                    <div class="flex flex-col items-center gap-3">
+                      <span class="material-symbols-outlined text-4xl text-gray-400">group_off</span>
+                      <p class="text-gray-500 dark:text-gray-400 text-lg">No users found</p>
+                      <p class="text-gray-400 dark:text-gray-500 text-sm">Try adjusting your search or filters</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="flex flex-col sm:flex-row items-center justify-between px-4 lg:px-6 py-3 border-t border-gray-200 dark:border-gray-700 gap-3">
+            <button 
+              class="flex items-center justify-center gap-2 px-3 lg:px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+              (click)="previousPage()"
+              [disabled]="currentPage === 1"
+            >
+              <span class="material-symbols-outlined">arrow_back</span>
+              <span class="hidden sm:inline">Previous</span>
+            </button>
+
+            <span class="text-sm text-gray-700 dark:text-gray-400 text-center">
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+
+            <button 
+              class="flex items-center justify-center gap-2 px-3 lg:px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+              (click)="nextPage()"
+              [disabled]="currentPage === totalPages"
+            >
+              <span class="hidden sm:inline">Next</span>
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add User Modal -->
+<div *ngIf="showAddUserModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white dark:bg-[#1C252E] rounded-xl shadow-2xl max-w-md w-full p-6 transform transition-all duration-300 scale-100">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Add New User</h3>
+      <button 
+        class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+        (click)="closeAddUserModal()"
+      >
+        <span class="material-symbols-outlined text-gray-500 dark:text-gray-400">close</span>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+        <input 
+          type="text" 
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary"
+          [(ngModel)]="newUser.name"
+          placeholder="Enter full name"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email Address</label>
+        <input 
+          type="email" 
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary"
+          [(ngModel)]="newUser.email"
+          placeholder="Enter email address"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Role</label>
+        <select 
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary"
+          [(ngModel)]="newUser.role"
+        >
+          <option value="Analyst">Analyst</option>
+          <option value="Manager">Manager</option>
+          <option value="Administrator">Administrator</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Status</label>
+        <select 
+          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary"
+          [(ngModel)]="newUser.status"
+        >
+          <option value="pending">Pending</option>
+          <option value="active">Active</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-6">
+      <button 
+        class="flex-1 px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+        (click)="closeAddUserModal()"
+      >
+        Cancel
+      </button>
+      <button 
+        class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors"
+        (click)="addUser()"
+      >
+        Add User
+      </button>
+    </div>
+  </div>
+</div>

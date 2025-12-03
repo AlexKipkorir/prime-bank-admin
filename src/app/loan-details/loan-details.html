@@ -1,0 +1,293 @@
+<div class="relative min-h-screen bg-background-light dark:bg-background-dark text-text-primary-light dark:text-text-primary-dark">
+  <!-- Toast Notifications -->
+  <div class="fixed top-4 right-4 z-[100] space-y-3 max-w-sm w-full">
+    <div *ngFor="let toast of toasts" 
+         class="toast-notification transform transition-all duration-300 ease-in-out"
+         [class]="getToastClass(toast.type)"
+         [class.animate-in]="toast.visible"
+         [class.animate-out]="!toast.visible">
+      <div class="flex items-start gap-3">
+        <div class="flex-shrink-0">
+          <span class="material-symbols-outlined text-lg" [class]="getToastIconClass(toast.type)">
+            {{ getToastIcon(toast.type) }}
+          </span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium" [class]="getToastTitleClass(toast.type)">
+            {{ toast.title }}
+          </p>
+          <p class="text-sm opacity-90 mt-1">{{ toast.message }}</p>
+        </div>
+        <button 
+          class="flex-shrink-0 p-1 hover:bg-black hover:bg-opacity-10 rounded-full transition-colors"
+          (click)="removeToast(toast.id)"
+        >
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 flex items-center justify-center w-full bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700">
+    <div class="flex items-center justify-between w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex items-center gap-4">
+        <button 
+          class="flex items-center gap-2 p-2 text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors"
+          (click)="goBack()"
+        >
+          <span class="material-symbols-outlined">arrow_back</span>
+          <span class="hidden sm:inline text-sm font-medium">Back to Applications</span>
+        </button>
+        <h1 class="text-gray-900 dark:text-white text-xl font-bold tracking-tight">
+          {{ loanApplication?.applicationId || 'Loading...' }}
+        </h1>
+        <div *ngIf="loanApplication" class="flex h-7 shrink-0 items-center justify-center gap-x-2 rounded-full px-3"
+             [class]="getStatusClass(loanApplication.status)">
+          <p class="text-xs font-bold capitalize">{{ loanApplication.status }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button 
+          aria-label="Print"
+          class="p-2 text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors"
+          (click)="printApplication()"
+        >
+          <span class="material-symbols-outlined">print</span>
+        </button>
+        <button 
+          aria-label="Export as PDF"
+          class="p-2 text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors"
+          (click)="exportAsPDF()"
+        >
+          <span class="material-symbols-outlined">picture_as_pdf</span>
+        </button>
+        <button 
+          aria-label="Contact Applicant"
+          class="p-2 text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors"
+          (click)="contactApplicant()"
+        >
+          <span class="material-symbols-outlined">mail</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" *ngIf="loanApplication">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+      <!-- Left Column -->
+      <div class="lg:col-span-2 flex flex-col gap-6 lg:gap-8">
+        <!-- Applicant Information Card -->
+        <section class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+          <h2 class="text-gray-900 dark:text-white text-lg font-bold p-4 lg:p-6 border-b border-gray-200 dark:border-gray-700">
+            Applicant Information
+          </h2>
+          <div class="p-4 lg:p-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <!-- Personal Info -->
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Full Name</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">{{ loanApplication.applicantName }}</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Email Address</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">{{ loanApplication.applicantEmail }}</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Occupation</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">{{ loanApplication.employmentStatus }}</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Annual Income</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">{{ formatCurrency(loanApplication.annualIncome || 0) }}</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Credit Score</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">{{ loanApplication.creditScore }}</p>
+              </div>
+            </div>
+            <!-- Contact Info -->
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">National ID / Passport</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">AB1234567</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Date of Birth</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">15 / 08 / 1985</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Phone Number</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">+1-202-555-0182</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Address</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">123 Innovation Drive, Suite 404, Tech City</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Relationship Manager</p>
+                <p class="text-gray-900 dark:text-white text-base font-semibold">John Smith</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Loan Information Card -->
+        <section class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+          <h2 class="text-gray-900 dark:text-white text-lg font-bold p-4 lg:p-6 border-b border-gray-200 dark:border-gray-700">
+            Loan Information
+          </h2>
+          <div class="p-4 lg:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+            <div class="flex flex-col gap-1 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              <p class="text-primary text-sm font-semibold">Loan Type</p>
+              <p class="text-gray-900 dark:text-white text-base font-bold">{{ loanApplication.loanType }}</p>
+            </div>
+            <div class="flex flex-col gap-1 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              <p class="text-primary text-sm font-semibold">Requested Amount</p>
+              <p class="text-gray-900 dark:text-white text-base font-bold">{{ formatCurrency(loanApplication.amount) }}</p>
+            </div>
+            <div class="flex flex-col gap-1 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              <p class="text-primary text-sm font-semibold">Interest Rate</p>
+              <p class="text-gray-900 dark:text-white text-base font-bold">{{ loanApplication.interestRate }}%</p>
+            </div>
+            <div class="flex flex-col gap-1 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              <p class="text-primary text-sm font-semibold">Repayment Duration</p>
+              <p class="text-gray-900 dark:text-white text-base font-bold">{{ loanApplication.termMonths }} Months</p>
+            </div>
+            <div class="flex flex-col gap-1 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              <p class="text-primary text-sm font-semibold">Repayment Method</p>
+              <p class="text-gray-900 dark:text-white text-base font-bold">Auto-Debit</p>
+            </div>
+            <div class="flex flex-col gap-1 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              <p class="text-primary text-sm font-semibold">Application Date</p>
+              <p class="text-gray-900 dark:text-white text-base font-bold">{{ formatDate(loanApplication.submittedOn) }}</p>
+            </div>
+            <div class="flex flex-col gap-1 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg sm:col-span-2">
+              <p class="text-primary text-sm font-semibold">Loan Purpose</p>
+              <p class="text-gray-900 dark:text-white text-base font-bold">{{ loanApplication.purpose }}</p>
+            </div>
+            <div class="flex flex-col gap-1 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg sm:col-span-2">
+              <p class="text-primary text-sm font-semibold">Collateral</p>
+              <p class="text-gray-900 dark:text-white text-base font-bold">2022 Toyota Camry (VIN: JT1K...) - Value: $28,000</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Supporting Documents Section -->
+        <section class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+          <h2 class="text-gray-900 dark:text-white text-lg font-bold p-4 lg:p-6 border-b border-gray-200 dark:border-gray-700">
+            Supporting Documents
+          </h2>
+          <div class="p-4 lg:p-6 space-y-4">
+            <div *ngFor="let document of documents" 
+                 class="flex items-center p-3 rounded-lg bg-gray-50 dark:bg-gray-900 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">
+              <span class="material-symbols-outlined mr-4" [class]="document.iconColor">{{ document.icon }}</span>
+              <div class="flex-grow min-w-0">
+                <p class="font-semibold text-gray-900 dark:text-white truncate">{{ document.name }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ document.size }} - Uploaded on {{ document.uploadedDate }}</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <button 
+                  aria-label="View Document"
+                  class="p-2 text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors"
+                  (click)="viewDocument(document)"
+                >
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+                <button 
+                  aria-label="Download Document"
+                  class="p-2 text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors"
+                  (click)="downloadDocument(document)"
+                >
+                  <span class="material-symbols-outlined">download</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column -->
+      <div class="lg:col-span-1 flex flex-col gap-6 lg:gap-8">
+        <!-- Admin Action Panel -->
+        <section class="sticky top-28 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 lg:p-6">
+          <h2 class="text-gray-900 dark:text-white text-lg font-bold mb-4">Admin Actions</h2>
+          <div class="flex flex-col gap-4">
+            <button 
+              class="w-full flex items-center justify-center gap-2 bg-primary text-white font-bold py-3 px-4 rounded-lg hover:bg-primary/90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              (click)="approveLoan()"
+              [disabled]="loanApplication.status === 'approved' || loanApplication.status === 'rejected'"
+            >
+              <span class="material-symbols-outlined">check_circle</span>
+              Approve Loan
+            </button>
+            <button 
+              class="w-full flex items-center justify-center gap-2 bg-red-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-red-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              (click)="rejectLoan()"
+              [disabled]="loanApplication.status === 'approved' || loanApplication.status === 'rejected'"
+            >
+              <span class="material-symbols-outlined">cancel</span>
+              Reject Loan
+            </button>
+            <button 
+              class="w-full flex items-center justify-center gap-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white font-bold py-3 px-4 rounded-lg hover:bg-primary/10 transition-all duration-300"
+              (click)="requestMoreInfo()"
+            >
+              <span class="material-symbols-outlined">help_outline</span>
+              Request More Info
+            </button>
+            <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2" for="internal-notes">
+                Internal Notes
+              </label>
+              <textarea 
+                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-primary focus:border-primary transition-all duration-200"
+                id="internal-notes" 
+                name="internal-notes" 
+                placeholder="Add a comment for the team..." 
+                rows="4"
+                [(ngModel)]="internalNotes"
+              ></textarea>
+              <button 
+                class="mt-2 w-full text-primary font-bold py-2 px-4 rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                (click)="addComment()"
+                [disabled]="!internalNotes.trim()"
+              >
+                Add Comment
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Loan Activity Timeline -->
+        <section class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 lg:p-6">
+          <h2 class="text-gray-900 dark:text-white text-lg font-bold mb-6">Loan Activity</h2>
+          <div class="relative pl-6 space-y-8 border-l-2 border-gray-200 dark:border-gray-700">
+            <div *ngFor="let activity of activities" class="flex items-start gap-4">
+              <div class="absolute -left-3.5 top-1 h-6 w-6 rounded-full flex items-center justify-center"
+                   [class]="activity.iconColor">
+                <span class="material-symbols-outlined text-white" style="font-size: 16px;">{{ activity.icon }}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-gray-900 dark:text-white">{{ activity.action }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ activity.description }}</p>
+                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ activity.timestamp }}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Loading State -->
+  <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" *ngIf="!loanApplication">
+    <div class="flex items-center justify-center py-12">
+      <div class="text-center">
+        <span class="material-symbols-outlined text-4xl text-gray-400 animate-spin">refresh</span>
+        <p class="mt-4 text-gray-500 dark:text-gray-400">Loading loan application details...</p>
+      </div>
+    </div>
+  </main>
+</div>
